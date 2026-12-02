@@ -47,3 +47,6 @@ Existing ZERO_ADMIN_TOKEN remains the sign-in code. Select Remember this private
 
 ## V2.2.2 initial render
 Homepage now renders approved-only counts, first wall page, country/city leaderboard and canonical share links from SQLite before JavaScript runs. JS still updates the live dashboard. Failed refreshes explicitly retain last retrieved data rather than presenting it as current. Nominations continue to require JS and consent, and pending records stay private. No fake seed records, new secrets, dependencies or domain changes.
+
+## V2.2.3 moderation login UI
+Versioned moderation script URL prevents old cached scripts from reading removed form fields. Explicit field IDs and POST form fallback protect against default credential-bearing query strings. Existing secrets, owner sessions and campaign data unchanged. Test with a private browser window, sign in with the existing code, refresh and sign out; verify remembered-device behavior separately. The UI regression test runs the real shipped JS against a minimal DOM fixture; API tests use isolated SQLite.
