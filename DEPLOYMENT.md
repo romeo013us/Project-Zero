@@ -44,3 +44,6 @@ Same origin, original links and database; automatic additive referrer-column mig
 
 ## V2.2.1 owner session
 Existing ZERO_ADMIN_TOKEN remains the sign-in code. Select Remember this private device for 30 days on a trusted device; otherwise the session cookie is browser-session-only, with a 12-hour server expiry. Login uses HTTPS JSON; raw access code is not retained by the app in browser storage. The host-only Secure, HttpOnly, SameSite=Strict cookie contains a random session ID, stored only as a secret-keyed hash in SQLite. Explicit sign-out revokes the session. Rotating ZERO_ADMIN_TOKEN invalidates sessions. Existing bearer API remains supported. Remembered sessions survive restart only with persistent ZERO_DB; different origins/devices have separate cookies. No additional secret or dependency is required. Verify live sign-in, reload, browser reopen, logout, and unauthorized access before acceptance.
+
+## V2.2.2 initial render
+Homepage now renders approved-only counts, first wall page, country/city leaderboard and canonical share links from SQLite before JavaScript runs. JS still updates the live dashboard. Failed refreshes explicitly retain last retrieved data rather than presenting it as current. Nominations continue to require JS and consent, and pending records stay private. No fake seed records, new secrets, dependencies or domain changes.
