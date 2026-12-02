@@ -1,15 +1,37 @@
-# Project Zero V2 deployment
+# Project Zero V2.0.1 — deployment and launch
 
-## Release status
-Repository preparation only. The multimedia V2 application archive must be extracted and uploaded at the repository root before deployment. Do not deploy a documentation-only commit.
+## Current repository state
+The application source, Node configuration, share center, captions and integration test are committed to main. Ten binary assets from the original V2 release must still be uploaded inside public/. Do not overwrite the new application source with the older V2 ZIP. Before upload the server can render a limited preview; it deliberately disables nominations and public sharing until the binary assets exist. The private preview is not a public campaign destination.
 
-## Import the release
-Upload the extracted contents of SBC-PROJECT-ZERO-v2.zip to main, keeping public/ and test/ intact. package.json and server.mjs must be at the repository root. The two MP4s are each under 25 MB; upload them as individual extracted files, not the complete ZIP. Never upload data/, SQLite databases, credentials or .env files. Confirm the official logo and all media files are present.
+## Upload only these files into public/
+- barber.webp
+- bakery.webp
+- mechanic.webp
+- campaign-film.mp4
+- campaign-soundtrack.mp3
+- film-poster.jpg
+- social-launch.jpg
+- launch-poster.png
+- sbc-logo-wide.webp
+- sbc-logo-square.webp
 
-## Isolated GoDaddy Node app
-Use a separate Project Zero Node.js application if included in the existing hosting entitlement. Do not overwrite SBC Command Center, Office Box or the public SBC websites. Node >=22.13 is required for node:sqlite. Start command: npm start. PORT is supplied by the host. Set ZERO_DB to an isolated persistent writable path outside the public directory. Verify persistent storage and backups before accepting nominations. Proposed domain: zero.sbcmia.com (not yet verified or configured). Do not purchase hosting without owner approval.
+The separate vertical reel is for social posts; it is not required in the website repository. Do not upload credentials, .env files, SQLite databases or runtime data.
 
-## Verify before public launch
-Run npm test on the complete release. Verify mobile layout, website video and sound controls, byte-range seeking, approved-only nomination count, moderation, spotlight card export, HTTPS and share previews on the staging URL. Set absolute Open Graph URL/image metadata. Test rate limiting, backups and capacity before driving substantial traffic. The target of one million businesses is a campaign goal, not verified capacity or existing participation.
+## Isolated GoDaddy application
+Repository: romeo013us/Project-Zero, main. Node >=22.13; start command: npm start; build command: npm run build. PORT comes from GoDaddy. Set ZERO_DB to a persistent writable SQLite path outside public/. Keep test/preview data separate from live data and verify persistence/backups. Do not replace Command Center, Office Box or other SBC websites or purchase additional services without owner approval.
 
-Do not publish the launch post until the live campaign URL and public participation flow have been verified. No live launch or social publication is represented by this document.
+## Launch order
+1. Upload the ten assets and update the GoDaddy preview from main.
+2. Run npm run build and npm test. Open the preview; verify trailer/audio, image assets, seek, nomination moderation, responsiveness and card export.
+3. Confirm HTTPS at the isolated public domain; proposed root is https://zero.sbcmia.com/ (not verified). Configure ZERO_PUBLIC_URL only after confirming the exact public root is assigned, then redeploy. The Share Center and canonical social preview metadata become available only when media is complete and the public URL is configured.
+4. Validate the public page, social previews and privacy/access controls before distribution. Verify that production SQLite storage is persistent and moderation works.
+5. Use CAMPAIGN-LAUNCH-KIT.md and the site Share Center. Do not share private preview links. UTM tags are present but analytics collection is not yet installed.
+6. Integrate the verified link in the SBC Command Center Marketing Hub through its normal sealed-release process. Do not bypass SBC release checksum or writer safeguards.
+
+## Moderation
+npm run moderate -- list
+npm run moderate -- approved ID
+npm run moderate -- rejected ID
+npm run moderate -- delete ID
+
+No public launch, social posting or traffic results are confirmed by this document. The goal of one million approved business spotlights is not an existing result or validated system capacity.
