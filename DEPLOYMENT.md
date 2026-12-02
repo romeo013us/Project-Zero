@@ -1,7 +1,7 @@
 # Project Zero V2.0.1 — deployment and launch
 
 ## Current repository state
-The application source, Node configuration, share center, captions and integration test are committed to main. Ten binary assets from the original V2 release must still be uploaded inside public/. Do not overwrite the new application source with the older V2 ZIP. Before upload the server can render a limited preview; it deliberately disables nominations and public sharing until the binary assets exist. The private preview is not a public campaign destination.
+The application source, Node configuration, share center, captions and integration test are committed to main. The verified V2 media archive is now checked in under public/ and unpacked by prepare-media.mjs. Do not overwrite the new application source with the older V2 ZIP. Before upload the server can render a limited preview; it deliberately disables nominations and public sharing until the binary assets exist. The private preview is not a public campaign destination.
 
 ## Upload only these files into public/
 - barber.webp
@@ -23,9 +23,9 @@ Repository: romeo013us/Project-Zero, main. Node >=22.13; start command: npm star
 ## Launch order
 1. Upload the ten assets and update the GoDaddy preview from main.
 2. Run npm run build and npm test. Open the preview; verify trailer/audio, image assets, seek, nomination moderation, responsiveness and card export.
-3. Confirm HTTPS at the isolated public domain; proposed root is https://zero.sbcmia.com/ (not verified). Configure ZERO_PUBLIC_URL only after confirming the exact public root is assigned, then redeploy. The Share Center and canonical social preview metadata become available only when media is complete and the public URL is configured.
+3. Confirm HTTPS at the isolated public domain; proposed root is https://projectzero.sbcmia.com/ (not verified). Configure ZERO_PUBLIC_URL only after confirming the exact public root is assigned, then redeploy. The Share Center and canonical social preview metadata become available only when media is complete and the public URL is configured.
 4. Validate the public page, social previews and privacy/access controls before distribution. Verify that production SQLite storage is persistent and moderation works.
-5. Use CAMPAIGN-LAUNCH-KIT.md and the site Share Center. Do not share private preview links. UTM tags are present but analytics collection is not yet installed.
+5. Use CAMPAIGN-LAUNCH-KIT.md and the site Share Center. Do not share private preview links. UTM tags and aggregate campaign activity collection are implemented in V2.1.
 6. Integrate the verified link in the SBC Command Center Marketing Hub through its normal sealed-release process. Do not bypass SBC release checksum or writer safeguards.
 
 ## Moderation
@@ -35,3 +35,6 @@ npm run moderate -- rejected ID
 npm run moderate -- delete ID
 
 No public launch, social posting or traffic results are confirmed by this document. The goal of one million approved business spotlights is not an existing result or validated system capacity.
+
+## V2.1 launch additions
+The pinned media ZIP is now unpacked and verified by npm start/build/test. Do not expose the ZIP or database. Set ZERO_PUBLIC_URL to the actual verified HTTPS origin; the proposed branded host is projectzero.sbcmia.com, not yet provisioned. Set ZERO_ADMIN_TOKEN to a strong unique random secret of at least 32 characters in the hosting environment (never commit it). Owner moderation at /admin uses a bearer token held only in page memory; use HTTPS. Verify durable ZERO_DB storage and backups across restart/redeploy. API moderation supports pending, approved, rejected, and delete. Public counts exclude pending/rejected entries. Video links are optional and host-validated. The wall supports exact city/country filters and paging. Activity is aggregate page requests and share intentions, not verified visitors or completed shares. Seed only real permission-confirmed nominations, never fake records. Command Center integration must use the verified public URL and the normal separate release process. No DNS change, owner secret, real nominations, production storage or live integration is implied by this source release.
