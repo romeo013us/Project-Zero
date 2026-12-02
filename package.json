@@ -1,6 +1,6 @@
 {
   "name": "sbc-project-zero",
-  "version": "2.0.2",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node prepare-media.mjs && node server.mjs",
-    "build": "node prepare-media.mjs && node --check server.mjs && node --check public/app.js",
+    "build": "node prepare-media.mjs && node --check server.mjs && node --check public/app.js && node --check public/admin.js",
     "test": "node prepare-media.mjs && node --test",
     "moderate": "node moderate.mjs"
   }
