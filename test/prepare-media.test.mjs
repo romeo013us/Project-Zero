@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,copyFileSync,readFileSync,writeFileSync,rmSync,readdirSync,existsSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {prepareMedia} from '../prepare-media.mjs';
+const archive=['Project-Zero-GitHub-Media-Only (1).zip','Project-Zero-GitHub-Media-Only.zip'].map(n=>fileURLToPath(new URL('../public/'+n,import.meta.url))).find(existsSync);
+test('extracts the verified release, then runs idempotently',()=>{assert.ok(archive,'Pinned release archive must exist');const dir=mkdtempSync(join(tmpdir(),'pz-'));try{copyFileSync(archive,join(dir,'Project-Zero-GitHub-Media-Only (1).zip'));assert.equal(prepareMedia(dir),10);assert.equal(prepareMedia(dir),0);assert.equal(readdirSync(dir).length,11);assert.equal(readFileSync(join(dir,'campaign-film.mp4')).length,16332857);writeFileSync(join(dir,'barber.webp'),'invalid');assert.equal(prepareMedia(dir),1);assert.equal(readFileSync(join(dir,'barber.webp')).length,98410);}finally{rmSync(dir,{recursive:true,force:true})}});
+test('rejects an altered archive before writing any assets',()=>{assert.ok(archive);const dir=mkdtempSync(join(tmpdir(),'pz-'));try{const data=readFileSync(archive);data[100]^=1;writeFileSync(join(dir,'Project-Zero-GitHub-Media-Only.zip'),data);assert.throws(()=>prepareMedia(dir),/checksum/);assert.equal(readdirSync(dir).length,1)}finally{rmSync(dir,{recursive:true,force:true})}});
+test('fails clearly when assets and archive are missing',()=>{const dir=mkdtempSync(join(tmpdir(),'pz-'));try{assert.throws(()=>prepareMedia(dir),/archive missing/)}finally{rmSync(dir,{recursive:true,force:true})}});
