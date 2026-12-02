@@ -1,7 +1,7 @@
 # Project Zero V2.0.1 — deployment and launch
 
 ## Current repository state
-The application source, Node configuration, share center, captions and integration test are committed to main. Ten binary assets from the original V2 release must still be uploaded inside public/. Do not overwrite the new application source with the older V2 ZIP. Before upload the server can render a limited preview; it deliberately disables nominations and public sharing until the binary assets exist. The private preview is not a public campaign destination.
+The application source, Node configuration, share center, captions and integration test are committed to main. The verified V2 media archive is now checked in under public/ and unpacked by prepare-media.mjs. Do not overwrite the new application source with the older V2 ZIP. Before upload the server can render a limited preview; it deliberately disables nominations and public sharing until the binary assets exist. The private preview is not a public campaign destination.
 
 ## Upload only these files into public/
 - barber.webp
@@ -23,9 +23,9 @@ Repository: romeo013us/Project-Zero, main. Node >=22.13; start command: npm star
 ## Launch order
 1. Upload the ten assets and update the GoDaddy preview from main.
 2. Run npm run build and npm test. Open the preview; verify trailer/audio, image assets, seek, nomination moderation, responsiveness and card export.
-3. Confirm HTTPS at the isolated public domain; proposed root is https://zero.sbcmia.com/ (not verified). Configure ZERO_PUBLIC_URL only after confirming the exact public root is assigned, then redeploy. The Share Center and canonical social preview metadata become available only when media is complete and the public URL is configured.
+3. Confirm HTTPS at the isolated public domain; proposed root is https://projectzero.sbcmia.com/ (not verified). Configure ZERO_PUBLIC_URL only after confirming the exact public root is assigned, then redeploy. The Share Center and canonical social preview metadata become available only when media is complete and the public URL is configured.
 4. Validate the public page, social previews and privacy/access controls before distribution. Verify that production SQLite storage is persistent and moderation works.
-5. Use CAMPAIGN-LAUNCH-KIT.md and the site Share Center. Do not share private preview links. UTM tags are present but analytics collection is not yet installed.
+5. Use CAMPAIGN-LAUNCH-KIT.md and the site Share Center. Do not share private preview links. UTM tags and aggregate campaign activity collection are implemented in V2.1.
 6. Integrate the verified link in the SBC Command Center Marketing Hub through its normal sealed-release process. Do not bypass SBC release checksum or writer safeguards.
 
 ## Moderation
