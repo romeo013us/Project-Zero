@@ -33,7 +33,16 @@ export async function openManagedDatabase(env=process.env){
   catch(err){try{await conn.rollback();}catch{}throw err;}
   finally{conn.release();}
  };
- const query=async(sql,args=[])=>{const [rows]=await connection().execute(sql,args);return rows;};
+ const query=async(sql,args=[])=>{
+  // mysql2 binds JS numbers as DOUBLE; MySQL prepared LIMIT/OFFSET requires integers.
+  // Only the fixed terminal OFFSET placeholder is substituted, after strict validation.
+  if(/ LIMIT 60 OFFSET \?$/.test(sql)){
+   const offset=args.at(-1);
+   if(!Number.isSafeInteger(offset)||offset<0||offset>1000000)throw Error('Invalid wall offset');
+   sql=sql.slice(0,-1)+String(offset);args=args.slice(0,-1);
+  }
+  const [rows]=await connection().execute(sql,args);return rows;
+ };
  const quota=async(day,limit)=>transaction(async()=>{
   await query('INSERT INTO pz_places_usage(day,n) VALUES(?,0) ON DUPLICATE KEY UPDATE n=n',[day]);
   const [row]=await query('SELECT n FROM pz_places_usage WHERE day=? FOR UPDATE',[day]);
