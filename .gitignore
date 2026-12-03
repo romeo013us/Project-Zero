@@ -11,3 +11,6 @@ node_modules/
 *.db-shm
 *.log
 .DS_Store
+
+# GoDaddy generates its own deployment configuration.
+/.airo/config.json
