@@ -5,8 +5,9 @@ import {readFileSync,mkdirSync,statSync,createReadStream,existsSync} from 'node:
 import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {openManagedDatabase} from './mysql-storage.mjs';
+import {resolveDatabasePath} from './storage.mjs';
 const root=dirname(fileURLToPath(import.meta.url));
-export function createApp({database,dbPath=process.env.ZERO_DB||join(root,'data','zero.sqlite'),publicURL=process.env.ZERO_PUBLIC_URL,adminToken=process.env.ZERO_ADMIN_TOKEN,placesEnabled=process.env.ZERO_PLACES_ENABLED==='1',placesKey=process.env.ZERO_PLACES_API_KEY,placesDailyLimit=Number(process.env.ZERO_PLACES_DAILY_LIMIT||0),placesFetch=globalThis.fetch}={}){
+export function createApp({database,dbPath=database?undefined:resolveDatabasePath({root}),publicURL=process.env.ZERO_PUBLIC_URL,adminToken=process.env.ZERO_ADMIN_TOKEN,placesEnabled=process.env.ZERO_PLACES_ENABLED==='1',placesKey=process.env.ZERO_PLACES_API_KEY,placesDailyLimit=Number(process.env.ZERO_PLACES_DAILY_LIMIT||0),placesFetch=globalThis.fetch}={}){
  if(!database)mkdirSync(dirname(dbPath),{recursive:true});const db=database||new DatabaseSync(dbPath);
  if(!database){db.exec("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; CREATE TABLE IF NOT EXISTS entries(id TEXT PRIMARY KEY,name TEXT NOT NULL,city TEXT NOT NULL,country TEXT NOT NULL,website TEXT NOT NULL,story TEXT NOT NULL,dedupe TEXT UNIQUE NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created TEXT NOT NULL); CREATE INDEX IF NOT EXISTS status_idx ON entries(status,created);");
  if(!db.prepare('PRAGMA table_info(entries)').all().some(c=>c.name==='video'))db.exec("ALTER TABLE entries ADD COLUMN video TEXT NOT NULL DEFAULT ''");

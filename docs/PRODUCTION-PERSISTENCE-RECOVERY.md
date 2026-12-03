@@ -1,0 +1,14 @@
+# Project Zero production persistence incident — 2026-12-03
+
+Known missing nominations reported by owner: STK Steakhouse and Tiago Taco. Public API returned approved: 0 and entries: []. Original records not recovered; do not fabricate details or count.
+
+## Hold publication until recovery and storage validation
+1. In the existing published GoDaddy app, preserve data/zero.sqlite and its WAL/SHM companions (if present), existing private-storage files and all accessible deployment backups. Have hosting support recover the prior database if absent. Obtain a consistent SQLite backup using SQLite backup facilities or quiesce the application before copying its DB/WAL. Do not publish another version or initialize an empty DB before investigating recovery.
+2. Verify GoDaddy's /private directory is a private, writable, persistent local-filesystem mount in this specific published app. This path is a candidate, not verified in the live environment. Never put the database in public/assets. If unavailable or unsuitable for SQLite locking/WAL, use a managed database migration instead.
+3. Restore the recovered database into /private/zero.sqlite without overwriting any existing data. Run PRAGMA integrity_check and inspect entries, counts by status and the two reported business names. Keep a private independent backup. Set ZERO_DB=/private/zero.sqlite in the published variant's environment. Use a separate database for preview/test. Keep ZERO_DB_INITIALIZE unset. Only if recovery has been exhausted and the owner approves a fresh start, set ZERO_DB_INITIALIZE=1 temporarily for one startup and then remove it before accepting submissions.
+4. Run npm test and npm run build against the complete repository on Node 22.13+. Deploy to preview first with isolated storage. Confirm approved and pending entries and their actual count survive restart AND redeploy. Verify private files are not accessible by HTTP. Test restore from backup. Publish only after passing these checks and preserving the live database.
+5. Verify production /api/stats and /api/entries, moderation counts, and retained nomination IDs across a restart and controlled redeploy. If original nominations are unrecoverable, ask owner for original details and permission before resubmitting; never create false entries or inflate the counter.
+6. Configure recurring independent private backups and retention, plus alerting on database errors or unexplained drops. This branch does not configure GoDaddy backups or deploy the app.
+
+## Implemented safeguard
+Production startup refuses app-directory fallback, public storage, missing or empty database files, and non-private paths. Explicit first initialization is supported for an intentional new installation only. Six focused local tests passed under Node 22.16, including actual SQLite records surviving a simulated application directory replacement. Full repo test suite and real host deployment are not yet verified.
