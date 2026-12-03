@@ -1,0 +1,39 @@
+name: Project Zero storage regression
+on:
+  pull_request:
+  push:
+    branches:
+      - fix/mysql-production-storage-20261203
+jobs:
+  mysql-storage:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: test-only-root
+          MYSQL_DATABASE: projectzero_test
+          MYSQL_USER: pztest
+          MYSQL_PASSWORD: test-only-pz
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -ptest-only-root"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_NAME: projectzero_test
+      DB_USER: pztest
+      DB_PASSWORD: test-only-pz
+      PZ_MYSQL_TEST: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm test
