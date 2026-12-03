@@ -14,6 +14,7 @@
    const data=await r.json();if(!r.ok)throw Error(data.error||'Support unavailable.');
    if(!Number.isSafeInteger(data.supportCount)||data.supportCount<1)throw Error('Support count unavailable.');
    supported.add(id);
+   document.dispatchEvent(new Event('pz-support-saved'));
    matching().forEach(b=>{b.setAttribute('data-count',String(data.supportCount));b.textContent='♥ Supported · '+data.supportCount;b.disabled=true;});
   }catch(e){matching().forEach(b=>{b.disabled=supported.has(id);b.textContent='Support not confirmed · retry ('+(b.getAttribute('data-count')||'0')+')';});}
  });
