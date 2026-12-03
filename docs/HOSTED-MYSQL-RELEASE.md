@@ -1,0 +1,11 @@
+# Hosted MySQL release — Project Zero 2.2.4
+This candidate replaces application-local SQLite in production with GoDaddy's managed MySQL. It uses the platform-provided DB_HOST, DB_PORT, DB_NAME, DB_USER and DB_PASSWORD. No secrets in source control. Local development retains SQLite. Production does not silently fall back to SQLite if database credentials or connection fail. Namespaced pz_* tables are created only if missing; existing tables are not dropped or truncated.
+
+## Preserve and recover first
+Before publishing, preserve the current production SQLite file and WAL/SHM (if present) and obtain a consistent private backup or hosting-support recovery. Reported missing nominations: STK Steakhouse and Tiago Taco. This branch does not recreate them, fabricate details or change the count manually. Import a recovered SQLite backup only after reviewing it, using npm run import:sqlite -- /private/recovered.sqlite --confirm-recovered-backup with the managed DB environment available. Existing identical rows are skipped; conflicting rows abort the entire import. Owner sessions are intentionally not restored. Back up the hosted MySQL database using the GoDaddy Export SQL control first.
+
+## Release gate
+Preview and publish share the same MySQL database. Do not insert test nominations into that shared database or run the integration test against it. CI uses a separate MySQL service. Verify full npm test and npm run build, database startup and GET readiness on preview, then publish only after preserving any recoverable SQLite records. The deployed log must say "Project Zero listening · managed MySQL". Verify /api/stats, /api/entries, approved/pending moderation counts and support records using real existing data before and after restart/redeployment. Never promote a failed or unverified preview.
+
+## Notes
+Schema covers nominations, photos, moderation status, support, referrals, city and weekly rankings, campaign event counts, place lookup quota and private owner sessions. No changes to public design or campaign mission. Data backup retention and host-level recovery need separate operational configuration. This branch does not itself recover deleted records or publish the live site.
