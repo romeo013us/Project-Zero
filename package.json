@@ -1,6 +1,6 @@
 {
   "name": "sbc-project-zero",
-  "version": "2.2.3",
+  "version": "2.2.4",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,8 +8,13 @@
   },
   "scripts": {
     "start": "node prepare-media.mjs && node server.mjs",
-    "build": "node prepare-media.mjs && node --check server.mjs && node --check public/app.js && node --check public/admin.js && node --check public/spotlight.js && node --check public/support.js",
+    "build": "node prepare-media.mjs && node --check server.mjs && node --check public/app.js && node --check public/admin.js && node --check public/spotlight.js && node --check public/support.js && node --check mysql-storage.mjs && node --check moderate.mjs && node --check import-sqlite.mjs",
     "test": "node prepare-media.mjs && node --test",
-    "moderate": "node moderate.mjs"
+    "moderate": "node moderate.mjs",
+    "import:sqlite": "node import-sqlite.mjs"
+  },
+  "main": "server.mjs",
+  "dependencies": {
+    "mysql2": "3.15.3"
   }
 }
