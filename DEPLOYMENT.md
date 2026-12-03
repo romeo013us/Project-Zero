@@ -50,3 +50,7 @@ Homepage now renders approved-only counts, first wall page, country/city leaderb
 
 ## V2.2.3 moderation login UI
 Versioned moderation script URL prevents old cached scripts from reading removed form fields. Explicit field IDs and POST form fallback protect against default credential-bearing query strings. Existing secrets, owner sessions and campaign data unchanged. Test with a private browser window, sign in with the existing code, refresh and sign out; verify remembered-device behavior separately. The UI regression test runs the real shipped JS against a minimal DOM fixture; API tests use isolated SQLite.
+
+
+## Automatic publication and private owner back office
+New routine nominations with consent, valid fields and basic safety checks publish immediately when owner moderation is configured. Inline URLs, email addresses and common active HTML tags in text are held for review; this is a heuristic, not independent verification or comprehensive abuse detection. Existing pending/rejected entries are not bulk approved. The authenticated owner API and /admin retain hide, restore, delete and pending review controls. Verify with disposable preview data, not live nominations. Keep ZERO_ADMIN_TOKEN configured, protect the persistent database and monitor the published queue. Existing rate limits, deduplication, media gate and safe output rendering remain in place.
