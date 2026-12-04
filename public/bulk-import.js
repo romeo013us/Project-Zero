@@ -1,3 +1,4 @@
+(()=>{
 const form=document.querySelector('#bulk-import'),input=document.querySelector('#bulk-json'),file=document.querySelector('#bulk-file'),out=document.querySelector('#bulk-result'),preview=document.querySelector('#bulk-preview'),publish=document.querySelector('#bulk-publish');
 let reviewed=null,busy=false;
 const invalidate=()=>{reviewed=null;publish.disabled=true;};
@@ -19,3 +20,5 @@ async function run(mode){
 }
 preview.addEventListener('click',()=>run('preview'));publish.addEventListener('click',()=>run('publish'));
 document.querySelector('#logout').addEventListener('click',()=>{invalidate();input.value='';file.value='';out.textContent='';});
+
+})();

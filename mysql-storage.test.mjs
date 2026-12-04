@@ -42,3 +42,19 @@ test('managed MySQL retains nominations, votes, moderation and counters across a
   assert.equal((await get('/api/spotlight/'+id)).entry.supportCount,1);
  }finally{if(app&&id)await post('/api/admin/moderate',{id,status:'delete'},{authorization:'Bearer '+token}).catch(()=>{});await stop();}
 });
+
+
+test('managed MySQL bulk import persists editorial listings and skips repeated batches', {skip:process.env.PZ_MYSQL_TEST!=='1'},async()=>{
+ const {openManagedDatabase}=await import('./mysql-storage.mjs');
+ const token='project-zero-ci-owner-token-only-1234567890',db=await openManagedDatabase(process.env),app=createApp({database:db,adminToken:token,publicURL:'https://example.com/'});
+ const ids=[];
+ try{
+  app.server.listen(0,'127.0.0.1');await once(app.server,'listening');
+  const base='http://127.0.0.1:'+app.server.address().port;
+  const post=(path,p)=>fetch(base+path,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify(p)});
+  const row={name:'CI bulk '+randomUUID(),city:'Test City',country:'Test Country',category:'Plumbing service',website:'https://example.com/'};
+  const first=await post('/api/admin/import',{mode:'publish',rows:[row,row]});assert.equal(first.status,200,await first.clone().text());const result=await first.json();ids.push(...result.results.filter(x=>x.status==='published').map(x=>x.id));assert.equal(result.inserted,1);assert.equal(result.duplicates,1);
+  const retry=await post('/api/admin/import',{mode:'publish',rows:[row]});assert.equal(retry.status,200);assert.equal((await retry.json()).inserted,0);
+  const read=await(await fetch(base+'/api/spotlight/'+ids[0])).json();assert.match(read.entry.story,/^SBC-curated spotlight:/);
+ }finally{for(const id of ids)await db.query('DELETE FROM pz_entries WHERE id=?',[id]);await new Promise(r=>app.server.close(r));await db.close();}
+});
