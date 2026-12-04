@@ -1,5 +1,13 @@
 import {randomUUID} from 'node:crypto';
 export const CURATED_PREFIX='SBC-curated spotlight:';
+const LEGACY_SUFFIX=' Selected from public business information; not an owner submission or customer review.';
+// Keep internal origin markers for editorial records; expose only the business description.
+export function publicSpotlight(entry){
+ if(!entry||typeof entry.story!=='string'||!entry.story.startsWith(CURATED_PREFIX+' '))return entry;
+ let story=entry.story.slice(CURATED_PREFIX.length+1);
+ if(story.endsWith(LEGACY_SUFFIX))story=story.slice(0,-LEGACY_SUFFIX.length);
+ return {...entry,story};
+}
 export function normalizeBatch(p){
  if(!p||!['preview','publish'].includes(p.mode)||!Array.isArray(p.rows)||p.rows.length<1||p.rows.length>100)throw Error('Provide 1–100 listings and choose preview or publish.');
  const field=(v,max,required=true)=>{
@@ -16,7 +24,7 @@ export function normalizeBatch(p){
    if([name,city,country,category,address,region].some(v=>/https?:\/\/|\bwww\.|\b[^\s@]+@[^\s@]+\.[^\s@]+/i.test(v)))throw Error('Keep contact links out of text fields.');
    const dedupe=[name,city,country].map(v=>v.normalize('NFKC').toLowerCase().replace(/\s+/g,' ')).join('|');
    if(dedupe.length>270)throw Error('Normalized listing name or location is too long.');
-   const story=CURATED_PREFIX+' '+category+' in '+city+', '+country+'. Selected from public business information; not an owner submission or customer review.';
+   const story=CURATED_PREFIX+' '+category+' in '+city+', '+country+'.';
    if(story.length>400)throw Error('Generated description is too long.');
    return {index:index+1,name,city,country,category,address,region,website,story,dedupe};
   }catch(err){throw Error('Row '+(index+1)+': '+err.message);}

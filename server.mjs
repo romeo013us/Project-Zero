@@ -6,7 +6,7 @@ import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {openManagedDatabase} from './mysql-storage.mjs';
 import {resolveDatabasePath} from './storage.mjs';
-import {normalizeBatch,importBatch,CURATED_PREFIX} from './bulk-import.mjs';
+import {normalizeBatch,importBatch,CURATED_PREFIX,publicSpotlight} from './bulk-import.mjs';
 const root=dirname(fileURLToPath(import.meta.url));
 export function createApp({database,dbPath=database?undefined:resolveDatabasePath({root}),publicURL=process.env.ZERO_PUBLIC_URL,adminToken=process.env.ZERO_ADMIN_TOKEN,placesEnabled=process.env.ZERO_PLACES_ENABLED==='1',placesKey=process.env.ZERO_PLACES_API_KEY,placesDailyLimit=Number(process.env.ZERO_PLACES_DAILY_LIMIT||0),placesFetch=globalThis.fetch}={}){
  if(!database)mkdirSync(dirname(dbPath),{recursive:true});const db=database||new DatabaseSync(dbPath);
@@ -39,7 +39,7 @@ export function createApp({database,dbPath=database?undefined:resolveDatabasePat
  const missing=()=>Object.values(files).map(([f])=>f).filter(f=>!existsSync(join(root,'public',f)));
  const limits=new Map();
  const validID=id=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id);
- const publicEntry=async id=>validID(id)?(await db.prepare("SELECT id,name,city,country,website,story,video,address,region,placeId,CASE WHEN photo IS NULL THEN 0 ELSE 1 END AS hasPhoto,(SELECT count(*) FROM spotlight_support WHERE entry_id=entries.id) AS supportCount FROM entries WHERE id=? AND status='approved'").get(id)):null;
+ const publicEntry=async id=>validID(id)?publicSpotlight(await db.prepare("SELECT id,name,city,country,website,story,video,address,region,placeId,CASE WHEN photo IS NULL THEN 0 ELSE 1 END AS hasPhoto,(SELECT count(*) FROM spotlight_support WHERE entry_id=entries.id) AS supportCount FROM entries WHERE id=? AND status='approved'").get(id)):null;
  const referredCount=async id=>(await db.prepare("SELECT count(*) AS n FROM entries WHERE referrer=? AND status='approved'").get(id)).n;
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const configuredPublicURL=()=>{try{const u=new URL(publicURL||'');if(u.protocol!=='https:'||u.username||u.password||u.port||u.hostname==='localhost'||u.hostname.includes('.preview.')||u.hostname.endsWith('.local')||u.pathname!=='/'||u.search||u.hash)return null;return u.origin+'/';}catch{return null;}};
@@ -57,7 +57,7 @@ export function createApp({database,dbPath=database?undefined:resolveDatabasePat
   const totalSupport=(await db.prepare("SELECT count(*) AS n FROM spotlight_support s JOIN entries e ON e.id=s.entry_id WHERE e.status='approved'").get()).n;
   return {global,weekly,cities,totalSupport,weekStart:startISO,weekEndExclusive:endISO,timezone:'UTC',method:'Browser support identifiers; not verified individuals. Ties share rank. Only approved spotlights with positive support count. Display limits: 10 global, 10 current-week leaders, 20 city leaders.'};
  };
- const wall=async (city='',country='',offset=0)=>(await db.prepare("SELECT id,name,city,country,website,story,video,address,region,placeId,CASE WHEN photo IS NULL THEN 0 ELSE 1 END AS hasPhoto,(SELECT count(*) FROM spotlight_support WHERE entry_id=entries.id) AS supportCount FROM entries WHERE status='approved' AND (?='' OR city=? COLLATE NOCASE) AND (?='' OR country=? COLLATE NOCASE) ORDER BY created DESC,id LIMIT 60 OFFSET ?").all(city,city,country,country,offset));
+ const wall=async (city='',country='',offset=0)=>(await db.prepare("SELECT id,name,city,country,website,story,video,address,region,placeId,CASE WHEN photo IS NULL THEN 0 ELSE 1 END AS hasPhoto,(SELECT count(*) FROM spotlight_support WHERE entry_id=entries.id) AS supportCount FROM entries WHERE status='approved' AND (?='' OR city=? COLLATE NOCASE) AND (?='' OR country=? COLLATE NOCASE) ORDER BY created DESC,id LIMIT 60 OFFSET ?").all(city,city,country,country,offset)).map(publicSpotlight);
  const locationText=e=>[e.city,e.region,e.country].filter(Boolean).join(', ');
  const supportMarkup=e=>'<button type="button" class="secondary" data-pz-support="'+encodeURIComponent(e.id)+'" data-count="'+e.supportCount+'" aria-live="polite">♡ Support this business · '+e.supportCount+'</button>';
  const photoMarkup=e=>e.hasPhoto?'<img class="spotlight-photo" src="/photo/'+encodeURIComponent(e.id)+'" alt="Community submitted photo of '+esc(e.name)+'" loading="lazy">':'';
@@ -67,7 +67,7 @@ export function createApp({database,dbPath=database?undefined:resolveDatabasePat
  const s=(await stats()),g=(await growth()),entries=(await wall()),r=(await recognition());
  const content=(id,value)=>{const pattern=new RegExp('(<[^>]+id="'+id+'"[^>]*>)[\\s\\S]*?(</[^>]+>)');html=html.replace(pattern,(_,open,close)=>open+value+close);};
  content('count',s.approved.toLocaleString('en-US'));html=html.replace('id="progress" max="1000000" value="0"','id="progress" max="1000000" value="'+Math.min(s.approved,s.goal)+'"');
- content('status',s.countries+' countries represented · community and SBC-curated spotlights');
+ content('status',s.countries+' countries represented · published spotlights');
  content('wallstatus',entries.length?'Latest published spotlights. Showing 1–'+entries.length+'.':'No published spotlights yet. Be one of the first to nominate.');
  content('growthstatus',g.approved?g.approved+' published spotlights · '+g.referredApproved+' through active spotlight referrals':'Be part of the first wave. No published spotlights yet.');
  content('countries',g.countries.map(x=>'<li>'+esc(x.country)+' — '+x.approved+'</li>').join(''));
