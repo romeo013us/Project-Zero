@@ -55,6 +55,6 @@ test('managed MySQL bulk import persists editorial listings and skips repeated b
   const row={name:'CI bulk '+randomUUID(),city:'Test City',country:'Test Country',category:'Plumbing service',website:'https://example.com/'};
   const first=await post('/api/admin/import',{mode:'publish',rows:[row,row]});assert.equal(first.status,200,await first.clone().text());const result=await first.json();ids.push(...result.results.filter(x=>x.status==='published').map(x=>x.id));assert.equal(result.inserted,1);assert.equal(result.duplicates,1);
   const retry=await post('/api/admin/import',{mode:'publish',rows:[row]});assert.equal(retry.status,200);assert.equal((await retry.json()).inserted,0);
-  const read=await(await fetch(base+'/api/spotlight/'+ids[0])).json();assert.match(read.entry.story,/^SBC-curated spotlight:/);
+  const read=await(await fetch(base+'/api/spotlight/'+ids[0])).json();assert.equal(read.entry.story,'Plumbing service in Test City, Test Country.');
  }finally{for(const id of ids)await db.query('DELETE FROM pz_entries WHERE id=?',[id]);await new Promise(r=>app.server.close(r));await db.close();}
 });
