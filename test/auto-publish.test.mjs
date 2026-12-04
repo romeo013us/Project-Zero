@@ -11,7 +11,7 @@ test('routine nominations publish instantly; flagged text stays private; only ow
  const post=(path,body,auth=false)=>fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});
  const get=path=>fetch(base+path);const entry={name:'Example business',city:'Miami',country:'USA',story:'A great neighborhood business.',consent:true};
  try{
-  assert.equal((await post('/api/nominate',{...entry,consent:false})).status,400);
+  assert.equal((await post('/api/nominate',{...entry,name:'Missing required city',city:''})).status,400);
   const r=await post('/api/nominate',entry);assert.equal(r.status,201);const a=await r.json();assert.equal(a.status,'approved');assert.equal((await get('/spotlight/'+a.id)).status,200);
   assert.equal((await post('/api/nominate',entry)).status,409);
   const b=await(await post('/api/nominate',{...entry,name:'Flagged',story:'Visit https://example.com or mail test@example.com'})).json();assert.equal(b.status,'pending');assert.equal((await get('/api/spotlight/'+b.id)).status,404);
