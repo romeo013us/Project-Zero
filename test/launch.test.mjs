@@ -22,9 +22,9 @@ test('production nominations, video validation, private moderation and filtered 
   const metrics=await(await get('/api/admin/entries',true)).json();assert.ok(metrics.events.some(e=>e.kind==='share_intent'&&e.n===1));
   assert.equal((await post('/api/nominate',{...entry,video:'javascript:alert(1)'})).status,400);
   const response=await post('/api/nominate',entry);assert.equal(response.status,201);const {id,status}=await response.json();assert.equal(status,'pending');assert.equal((await(await get('/api/stats')).json()).approved,0);assert.equal((await get('/api/spotlight/'+id)).status,404);
-  assert.equal((await(await get('/api/stats')).json()).approved,1);
   assert.equal((await post('/api/admin/moderate',{id,status:'approved'})).status,401);
   assert.equal((await post('/api/admin/moderate',{id,status:'approved'},true)).status,200);
+  assert.equal((await(await get('/api/stats')).json()).approved,1);
   const wall=await(await get('/api/entries?city=Miami')).json();assert.equal(wall.entries[0].video,entry.video);
   assert.equal((await(await get('/api/entries?city=Chicago')).json()).entries.length,0);
   assert.equal((await(await get('/api/stats')).json()).approved,1);
