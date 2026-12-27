@@ -17,6 +17,7 @@ test('recognition uses saved support, weekly dates, ties and approved-only city 
  try{
   const empty=await get('/api/recognition');assert.deepEqual(empty.global,[]);assert.deepEqual(empty.weekly,[]);assert.deepEqual(empty.cities,[]);
   const a=await nominate('A fixture','Springfield','IL'),b=await nominate('B fixture','Springfield','IL'),c=await nominate('C fixture','Springfield','MA'),d=await nominate('Hidden fixture','Miami','FL'),e=await nominate('Zero fixture','Miami','FL');
+  for(const id of [a,b,c,d,e])await app.moderate(id,'approved');
   await support(a,3);await support(b,2);await support(c,2);await support(d,4);
   app.db.prepare('UPDATE spotlight_support SET created=? WHERE entry_id=?').run('2000-01-01T00:00:00.000Z',a);
   app.moderate(d,'rejected');
