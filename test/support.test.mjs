@@ -19,7 +19,7 @@ test('community support persists without inflating unique spotlight count or lea
  try{
   await start();
   const submitted=await post('/api/nominate',entry);assert.equal(submitted.status,201);
-  const {id}=await submitted.json();const path='/api/support/'+id;
+  const {id,status}=await submitted.json();assert.equal(status,'pending');const path='/api/support/'+id;assert.equal((await post(path,{voter})).status,404);await app.moderate(id,'approved');
   const duplicate=await post('/api/nominate',entry);assert.equal(duplicate.status,409);assert.equal((await duplicate.json()).existingId,id);
   assert.equal((await post(path,{voter:'invalid'})).status,400);
   assert.equal((await post(path,{voter},{Origin:'https://unrelated.example'})).status,403);
