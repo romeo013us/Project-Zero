@@ -23,7 +23,7 @@ test('managed MySQL retains nominations, votes, moderation and counters across a
   await start();
   const before=(await get('/api/stats')).approved;
   const nomination={name,city:'Test City',country:'Test Country',story:'Integration fixture, not a real public nomination.',consent:true};
-  const r=await post('/api/nominate',nomination);assert.equal(r.status,201,await r.clone().text());const created=await r.json();id=created.id;assert.equal(created.status,'approved');
+  const r=await post('/api/nominate',nomination);assert.equal(r.status,201,await r.clone().text());const created=await r.json();id=created.id;assert.equal(created.status,'pending');assert.equal((await post('/api/admin/moderate',{id,status:'approved'},{authorization:'Bearer '+token})).status,200);
   assert.equal((await get('/api/stats')).approved,before+1);
   const dupe=await post('/api/nominate',nomination);assert.equal(dupe.status,409);
   const voter=randomUUID();const first=await post('/api/support/'+id,{voter});assert.equal(first.status,200);assert.deepEqual(await first.json(),{supportCount:1,added:true});
