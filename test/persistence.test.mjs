@@ -17,7 +17,7 @@ test('spotlights, photos, pending entries and dedupe survive closing and reopeni
  try{
   await start();
   const response=await nominate(entry);assert.equal(response.status,201);
-  const saved=await response.json();assert.equal(saved.status,'approved');
+  const saved=await response.json();assert.equal(saved.status,'pending');await app.moderate(saved.id,'approved');
   const pendingResponse=await nominate({...entry,name:'Private fixture',story:'https://example.com'});
   assert.equal(pendingResponse.status,201);const pending=await pendingResponse.json();assert.equal(pending.status,'pending');
   const originalPhoto=Buffer.from(await (await get('/photo/'+saved.id)).arrayBuffer());
