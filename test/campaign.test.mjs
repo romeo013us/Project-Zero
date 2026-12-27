@@ -7,7 +7,7 @@ import {join} from 'node:path';
 
 test('preview boot, readiness gate, manual nomination review, approved-only counter and public asset boundaries',async()=>{
  const dir=mkdtempSync(join(tmpdir(),'zero-'));
- const app=createApp({dbPath:join(dir,'test.sqlite')});
+ const app=createApp({dbPath:join(dir,'test.sqlite'),adminToken:'test-only-owner-token-32-characters',publicURL:'https://example.com/'});
  await new Promise(r=>app.server.listen(0,'127.0.0.1',r));
  const base='http://127.0.0.1:'+app.server.address().port;
  const post=body=>fetch(base+'/api/nominate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
