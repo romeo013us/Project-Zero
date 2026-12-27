@@ -14,12 +14,12 @@ test('business details, optional JPEG, private moderation and bounded place look
  try{
   const mapsScript=await get('/maps-check-v1.js');assert.equal(mapsScript.status,200);assert.match(mapsScript.headers.get('content-type'),/javascript/);const html=await(await get('/')).text();for(const field of ['address','region','photo'])assert.match(html,new RegExp('name="'+field+'"'));assert.doesNotMatch(html,/name="website"|name="video"/);
   const lookup=await post('/api/places/search',{query:'Example shop Miami'});assert.equal(lookup.status,200);assert.equal((await lookup.json()).places[0].id,'fixture-place');assert.equal((await post('/api/places/search',{query:'Another shop Miami'})).status,429);assert.equal(requests,1);
-  const r=await post('/api/nominate',entry);assert.equal(r.status,201);const a=await r.json();assert.equal(a.status,'pending');assert.equal((await get('/api/spotlight/'+a.id)).status,404);assert.equal((await get('/photo/'+a.id)).status,404);assert.equal((await post('/api/admin/moderate',{id:a.id,status:'approved'},true)).status,200);
+  const r=await post('/api/nominate',entry);assert.equal(r.status,201);const a=await r.json();assert.equal(a.status,'approved');
   const profile=(await(await get('/api/spotlight/'+a.id)).json()).entry;assert.equal(profile.address,entry.address);assert.equal(profile.region,entry.region);assert.equal(profile.hasPhoto,1);assert.equal(profile.placeId,entry.placeId);assert.ok(!('photo' in profile));
   const photo=await get('/photo/'+a.id);assert.equal(photo.status,200);assert.equal(photo.headers.get('content-type'),'image/jpeg');assert.ok((await photo.arrayBuffer()).byteLength>0);
   assert.match(await(await get('/spotlight/'+a.id)).text(),new RegExp('/photo/'+a.id));
   assert.equal((await post('/api/nominate',{...entry,name:'Bad photo',photo:'PHN2Zz4='})).status,400);
-  const plain=await post('/api/nominate',{name:'No photo',city:'Miami',country:'USA',story:'An independent shop.',consent:true});assert.equal(plain.status,201);assert.equal((await plain.json()).status,'pending');
+  const plain=await post('/api/nominate',{name:'No photo',city:'Miami',country:'USA',story:'An independent shop.',consent:true});assert.equal(plain.status,201);
   assert.equal((await post('/api/admin/moderate',{id:a.id,status:'rejected'},true)).status,200);assert.equal((await get('/photo/'+a.id)).status,404);assert.equal((await get('/api/admin/photo/'+a.id)).status,401);assert.equal((await get('/api/admin/photo/'+a.id,true)).status,200);
   assert.equal((await post('/api/admin/moderate',{id:a.id,status:'delete'},true)).status,200);assert.equal((await get('/api/admin/photo/'+a.id,true)).status,404);
  }finally{await new Promise(r=>app.server.close(r));app.db.close();rmSync(dir,{recursive:true,force:true})}

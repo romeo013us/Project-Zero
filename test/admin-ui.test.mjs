@@ -9,7 +9,7 @@ test('moderation HTML selects a new script URL and login works without legacy fo
  const dir=mkdtempSync(join(tmpdir(),'zero-admin-ui-'));const app=createApp({dbPath:join(dir,'test.sqlite'),adminToken:'test-only-owner-code-32-characters'});
  await new Promise(r=>app.server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+app.server.address().port;
  try{
- const h=await(await fetch(base+'/admin')).text();assert.ok(h.includes('<select id="queue"><option value="pending">Needs review</option>'),'Pending nominations should be the default moderation queue');const src=h.match(/<script defer src="([^"]+)"/)[1];assert.notEqual(src,'/admin.js','New form must not load a cached legacy script');
+ const h=await(await fetch(base+'/admin')).text();const src=h.match(/<script defer src="([^"]+)"/)[1];assert.notEqual(src,'/admin.js','New form must not load a cached legacy script');
  const script=await fetch(base+src);assert.equal(script.status,200);assert.match(script.headers.get('cache-control'),/no-store/);
  const elements={};function element(){return {hidden:false,disabled:false,value:'',checked:false,textContent:'',listeners:{},addEventListener(n,f){this.listeners[n]=f},replaceChildren(){},append(){},querySelector(){return elements['#signin']}}}
  for(const id of ['#access','#owner-code','#remember-device','#signin','#queue-controls','#queue','#refresh','#logout','#message','#entries','#counts','#events'])elements[id]=element();

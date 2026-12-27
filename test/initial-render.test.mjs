@@ -5,7 +5,7 @@ import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 test('initial HTML shows real approved counts, approved-only wall and usable share links without JavaScript',async()=>{
- const dir=mkdtempSync(join(tmpdir(),'zero-render-'));const app=createApp({dbPath:join(dir,'test.sqlite'),publicURL:'https://projectzero.example.com/',adminToken:'test-only-owner-token-32-characters'});
+ const dir=mkdtempSync(join(tmpdir(),'zero-render-'));const app=createApp({dbPath:join(dir,'test.sqlite'),publicURL:'https://projectzero.example.com/'});
  await new Promise(r=>app.server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+app.server.address().port;
  const html=async()=>await(await fetch(base+'/')).text();
  const nominate=async(name)=>{const r=await fetch(base+'/api/nominate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,city:'Miami',country:'United States',story:'Fixture & <script>alert(1)</script>',consent:true})});assert.equal(r.status,201);return (await r.json()).id;};
