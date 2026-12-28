@@ -26,3 +26,20 @@ test('routine nominations publish instantly; flagged text stays private; only ow
   assert.equal((await get('/spotlight/'+a.id)).status,200);
  }finally{await new Promise(r=>app.server.close(r));app.db.close();rmSync(dir,{recursive:true,force:true})}
 });
+test('clean nominations publish automatically even when owner moderation is not configured; flagged stay private',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'pz-auto-nomod-'));const app=createApp({dbPath:join(dir,'test.sqlite'),publicURL:'https://example.com/'});
+ await new Promise(r=>app.server.listen(0,'127.0.0.1',r));
+ const base='http://127.0.0.1:'+app.server.address().port;
+ const post=body=>fetch(base+'/api/nominate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const entry={name:'Clean business',city:'Miami',country:'USA',story:'A great neighborhood business.',consent:true};
+ try{
+  const r=await post(entry);assert.equal(r.status,201);const a=await r.json();
+  assert.equal(a.status,'approved','clean nomination must not wait for owner approval');
+  assert.equal((await fetch(base+'/spotlight/'+a.id)).status,200);
+  assert.equal((await(await fetch(base+'/api/stats')).json()).approved,1);
+  const b=await(await post({...entry,name:'Flagged business',story:'Visit https://example.com'})).json();
+  assert.equal(b.status,'pending','flagged nomination must stay private for review');
+  assert.equal((await fetch(base+'/api/spotlight/'+b.id)).status,404);
+  assert.equal((await(await fetch(base+'/api/stats')).json()).approved,1);
+ }finally{await new Promise(r=>app.server.close(r));app.db.close();rmSync(dir,{recursive:true,force:true})}
+});
